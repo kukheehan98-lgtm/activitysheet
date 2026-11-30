@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 영상 리터러시 — 멀티버스: 만약의 세계 (7차시 비글·캔바 통합본)</title>
+<style>
+  :root {
+    --bg:#f0f2f5;--surface:#ffffff;--card:#ffffff;--border:#d8dce6;
+    --accent1:#4338ca;--accent2:#4338ca;--text:#111827;--muted:#374151;
+    --input-bg:#ffffff;--input-border:#c8cdd8;--input-focus:#4338ca;
+    --step1:#4338ca;--step2:#4338ca;--step3:#4338ca;--step4:#4338ca;
+    --step5:#4338ca;--step6:#4338ca;--step7:#4338ca;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Apple SD Gothic Neo','Malgun Gothic','맑은 고딕','NanumGothic',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  .header{background:var(--surface);border-bottom:2px solid var(--border);padding:16px 32px 14px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+  .header-left{display:flex;align-items:center;gap:12px;}
+  .logo-badge{background:#4338ca;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;letter-spacing:1px;white-space:nowrap;}
+  .header-title{font-size:18px;font-weight:700;color:#111827;}
+  .header-sub{font-size:12px;color:#6b7280;margin-top:2px;}
+  .header-right{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+  .btn{padding:7px 13px;border-radius:8px;border:none;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;}
+  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);}
+  .btn-ghost:hover{border-color:var(--accent1);color:var(--accent1);}
+  .btn-sync{background:#2563eb;color:#ffffff;font-weight:700;}
+  .btn-sync:hover{opacity:.88;}
+  .btn-export{background:var(--accent2);color:#ffffff;font-weight:700;}
+  .btn-export:hover{opacity:.88;}
+  .btn-save{background:#10b981;color:#ffffff;font-weight:700;}
+  .btn-save:hover{opacity:.88;}
+  .btn-pdf{background:#ef4444;color:#fff;font-weight:700;}
+  .btn-pdf:hover{opacity:.88;}
+  .sync-status{font-size:11px;color:#4b5563;background:#f3f4f6;padding:4px 9px;border-radius:6px;border:1px solid #e5e7eb;}
+  .sib{background:#eef0f7;border-bottom:1px solid var(--border);padding:11px 32px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+  .if-field{display:flex;align-items:center;gap:7px;}
+  .if-field label{color:#4b5563;font-size:12px;white-space:nowrap;font-weight:600;}
+  .if-field input{background:#ffffff;border:1.5px solid var(--input-border);border-radius:6px;color:#111827;font-family:inherit;font-size:13px;padding:5px 10px;outline:none;min-width:110px;transition:border-color .15s;}
+  .if-field input:focus{border-color:var(--accent1);}
+  .nav-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:12px 32px 0;background:#f0f2f5;overflow-x:auto;border-bottom:2px solid var(--border);}
+  .tab-btn{flex-shrink:0;padding:8px 14px;border-radius:7px 7px 0 0;border:1px solid transparent;border-bottom:none;background:transparent;color:#6b7280;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;position:relative;bottom:-1px;}
+  .tab-btn:hover{color:var(--text);}
+  .tab-btn.active{background:var(--card);border-color:var(--border);border-bottom-color:var(--card);color:var(--text);font-weight:700;}
+  .tab-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+  .step-footer-nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:14px;border-top:1.5px solid var(--border);}
+  .main{padding:26px 32px 80px;max-width:960px;margin:0 auto;}
+  .step-section{display:none;}
+  .step-section.active{display:block;}
+  .step-header{display:flex;align-items:flex-start;gap:13px;margin-bottom:14px;background:#ffffff;border:1px solid var(--border);border-radius:14px;padding:16px 20px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+  .step-num{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;margin-top:3px;letter-spacing:0.5px;background:#eef2ff;color:#4338ca;border:1.5px solid #4338ca;}
+  .step-title{font-size:21px;font-weight:700;line-height:1.3;color:#111827;}
+  .step-desc{font-size:13px;color:#4b5563;margin-top:4px;line-height:1.6;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+  .card-title{font-size:14px;font-weight:700;color:#1f2937;letter-spacing:0.2px;margin-bottom:13px;display:flex;align-items:center;justify-content:space-between;gap:7px;padding-bottom:10px;border-bottom:1.5px solid #e5e7eb;flex-wrap:wrap;}
+  .field{margin-bottom:11px;}
+  .field:last-child{margin-bottom:0;}
+  .field>label{display:block;font-size:12px;color:#374151;margin-bottom:5px;font-weight:600;}
+  textarea,input[type="text"]{width:100%;background:var(--input-bg);border:1px solid var(--input-border);border-radius:8px;color:var(--text);font-family:inherit;font-size:13px;line-height:1.65;padding:8px 12px;outline:none;resize:vertical;transition:border-color .15s;}
+  textarea:focus,input[type="text"]:focus{border-color:var(--input-focus);box-shadow:0 0 0 3px rgba(67,56,202,.12);}
+  textarea{min-height:62px;}
+  textarea.sm{min-height:52px;}
+  textarea.lg{min-height:110px;}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .g21{display:grid;grid-template-columns:2fr 1fr;gap:10px;}
+  .tag-group{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+  .tag{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:#f4f5f8;color:#4b5563;font-size:13px;cursor:pointer;transition:all .14s;user-select:none;}
+  .tag:hover{border-color:#4338ca;color:#4338ca;background:#f5f3ff;}
+  .tag.selected{border-color:#4338ca;background:#eef2ff;color:#4338ca;font-weight:600;}
+  .checklist{display:flex;flex-direction:column;gap:6px;}
+  .check-item{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:#374151;transition:color .14s;padding:4px 0;}
+  .check-item input[type="checkbox"]{width:15px;height:15px;accent-color:var(--accent1);flex-shrink:0;cursor:pointer;}
+  .check-item:hover{color:#4338ca;}
+  .prompt-box{background:#f0f4ff;border:1.5px solid #4338ca;border-radius:10px;padding:12px 14px;position:relative;}
+  .prompt-label{font-size:11px;color:#4338ca;letter-spacing:0.6px;font-weight:700;margin-bottom:7px;padding-right:64px;}
+  .prompt-box textarea{background:transparent;border:none;padding:0;box-shadow:none;font-size:12.5px;color:#1a1a6e;min-height:90px;font-family:"Apple SD Gothic Neo","Malgun Gothic",monospace;line-height:1.6;}
+  .prompt-box textarea:focus{border:none;box-shadow:none;}
+  .copy-mini{position:absolute;top:10px;right:10px;background:var(--accent1);color:#fff;border:none;border-radius:6px;padding:4px 12px;font-size:11px;font-weight:700;cursor:pointer;}
+  .copy-mini:hover{opacity:.9;}
+  .af-box{background:rgba(67,56,202,.04);border:1px solid rgba(67,56,202,.18);border-left:3px solid #0f9d9d;border-radius:0 10px 10px 0;padding:12px 14px;font-size:13px;color:#374151;line-height:1.75;margin-bottom:12px;}
+  .af-label{font-size:11px;color:#0f9d9d;font-weight:700;letter-spacing:0.5px;margin-bottom:5px;}
+  .af-row{display:flex;gap:8px;margin-bottom:3px;align-items:baseline;}
+  .af-l{color:#6b7280;font-size:12px;min-width:95px;flex-shrink:0;font-weight:600;}
+  .af-v{color:#4338ca;font-size:13px;font-weight:500;word-break:break-word;}
+  .hint{background:rgba(67,56,202,.05);border:1px solid rgba(67,56,202,.2);border-left:3px solid #4338ca;border-radius:0 8px 8px 0;padding:10px 14px;font-size:13px;color:#374151;line-height:1.6;margin-top:8px;}
+  .hint strong{color:#4338ca;}
+  .cut-box{background:#f9fafc;border:1.5px solid #d8dce6;border-radius:10px;padding:12px;}
+  .cut-num{font-size:12px;font-weight:700;color:#4338ca;margin-bottom:8px;letter-spacing:0.3px;}
+  .img-ua{border:2px dashed #c4c9d8;border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:all .18s;position:relative;background:#f9fafc;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+  .img-ua:hover{border-color:#4338ca;background:rgba(67,56,202,.04);}
+  .img-ua.has-img{border-color:#10b981;border-style:solid;padding:8px;background:#ffffff;}
+  .img-ua img{max-width:100%;max-height:240px;border-radius:8px;object-fit:contain;}
+  .img-ua-lbl{font-size:12px;color:#6b7280;line-height:1.4;}
+  .img-ua-ico{font-size:24px;}
+  .img-clr{position:absolute;top:7px;right:7px;background:rgba(239,68,68,.9);color:#fff;border:none;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:12px;display:none;align-items:center;justify-content:center;z-index:2;}
+  .img-ua.has-img .img-clr{display:flex;}
+  .img-ua.has-img .img-ua-ico,.img-ua.has-img .img-ua-lbl{display:none;}
+  .badge-ratio{font-size:11px;background:#eef2ff;color:#4338ca;padding:2px 8px;border-radius:12px;font-weight:600;}
+  .export-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:999;align-items:center;justify-content:center;padding:20px;}
+  .export-modal.open{display:flex;}
+  .export-box{background:#ffffff;border:1px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:720px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+  .export-box h2{font-size:18px;margin-bottom:6px;color:#111827;}
+  .export-box p{font-size:13px;color:var(--muted);margin-bottom:13px;line-height:1.6;}
+  #export-output{background:#0f172a;border:1px solid var(--border);border-radius:10px;padding:14px;font-size:12px;color:#e2e8f0;white-space:pre-wrap;line-height:1.7;max-height:380px;overflow-y:auto;margin-bottom:14px;font-family:'Courier New',monospace;}
+  .export-btns{display:flex;gap:8px;justify-content:flex-end;}
+  ::-webkit-scrollbar{width:6px;height:6px;}::-webkit-scrollbar-track{background:#f1f3f7;}::-webkit-scrollbar-thumb{background:#c4c9d8;border-radius:3px;}
+  @media(max-width:680px){.header{padding:13px 18px;}.nav-tabs{padding:10px 18px 0;}.main{padding:16px 18px 60px;}.g2,.g3,.g4,.g21{grid-template-columns:1fr;}.sib{padding:10px 18px;}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <span class="logo-badge">AI DIGITEENS</span>
+    <div>
+      <div class="header-title">나의 교과서 멀티버스 : 만약의 세계 (숏폼 제작편)</div>
+      <div class="header-sub">중학교 7차시(45분) 누적 활동지 · Canva AI + Viggle AI 기승전결 숏폼 제작</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="sync-status" id="sync-status">전송 대기중</span>
+    <button class="btn btn-sync" id="btn-sync" onclick="syncToSheet(false)">☁️ 선생님께 전송</button>
+    <button class="btn btn-save" onclick="saveAsFile()">💾 내 데이터 누적 저장</button>
+    <button class="btn btn-pdf" onclick="exportCurrentPDF()" id="btn-pdf-current">📄 이 차시 PDF</button>
+    <button class="btn btn-export" onclick="openExport()">📋 PPT 제작용 요약본</button>
+    <button class="btn btn-ghost" onclick="clearAll()">초기화</button>
+  </div>
+</header>
+
+<div class="sib">
+  <div class="if-field"><label>이름</label><input type="text" id="s-name" placeholder="홍길동" oninput="saveAll()"></div>
+  <div class="if-field"><label>학년·반</label><input type="text" id="s-class" placeholder="3학년 2반" oninput="saveAll()"></div>
+  <div class="if-field"><label>수업 기간</label><input type="text" id="s-period" placeholder="2026년 ○월 ○일~" oninput="saveAll()"></div>
+  <div class="if-field"><label>나의 IF 키워드</label><input type="text" id="s-keyword" placeholder="예: 만약 피카소 그림이 100배 커진다면?" oninput="saveAll()"></div>
+</div>
+
+<nav class="nav-tabs" id="tab-nav"></nav>
+
+<main class="main">
+
+<!-- ==================== 1차시 ==================== -->
+<section class="step-section active" id="step-1">
+  <div class="step-header">
+    <span class="step-num">1차시 (45분)</span>
+    <div>
+      <div class="step-title">발견과 윤리 : 교과서 속 '만약(IF)' 세계관 찾기</div>
+      <div class="step-desc">AI 영상 윤리 원칙을 익히고, 교과서 속 사실을 뒤집는 나만의 숏폼 주제를 정합니다.</div>
+    </div>
+  </div>
+  <div style="text-align:right;margin-bottom:8px"><button class="btn btn-pdf" style="font-size:11px;padding:5px 12px" onclick="exportCurrentPDF(1)">📄 1차시 PDF 저장</button></div>
+
+  <div class="card">
+    <div class="card-title">⚖️ AI 영상 제작 전 필수 윤리 체크</div>
+    <div class="field"><label>AI 창작 영상과 딥페이크(불법 합성물)의 가장 큰 차이는 무엇일까요?</label>
+      <textarea class="sm" data-key="1-q1" placeholder="예: 창작자의 상상력을 시각화하는 것과 실존 인물의 얼굴·목소리를 무단 도용하여 속이는 것의 차이"></textarea></div>
+    <div class="checklist" style="margin-top:8px">
+      <label class="check-item"><input type="checkbox" data-key="1-e1">실존 인물(친구·선생님·연예인)의 얼굴이나 목소리를 무단으로 합성하지 않는다</label>
+      <label class="check-item"><input type="checkbox" data-key="1-e2">완성된 영상 엔딩에 'AI가 생성한 허구 영상'임을 명확히 표기한다</label>
+      <label class="check-item"><input type="checkbox" data-key="1-e3">사용한 AI 도구(Gemini, Canva AI, Viggle AI)를 크레딧에 밝힌다</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌍 교과서 뒤집기 — IF 아이디어 채집</div>
+    <div class="field"><label>① 교과서에서 고른 원래 사실 (과목 / 내용)</label>
+      <input type="text" data-key="1-fact" placeholder="예: [미술] 피카소의 입체파 초상화는 평면 캔버스에 그려진 정지된 그림이다"></div>
+    <div class="field"><label>② "만약 ~라면?" 질문 3가지 떠올리기 (IF 룰렛 활용 가능)</label>
+      <div class="g3">
+        <input type="text" data-key="1-if1" placeholder="만약 ①">
+        <input type="text" data-key="1-if2" placeholder="만약 ②">
+        <input type="text" data-key="1-if3" placeholder="만약 ③">
+      </div></div>
+    <div class="field"><label>✅ 최종 선택한 나의 IF 설정 & 선택한 이유</label>
+      <div class="g21">
+        <input type="text" data-key="1-final-if" placeholder="예: 만약 교과서 속 피카소 그림이 100배 커져서 교실에 나타난다면?" oninput="syncAll()">
+        <input type="text" data-key="1-final-reason" placeholder="고른 이유 (예: 시점이 뒤틀리는 연출이 재미있을 것 같아서)">
+      </div></div>
+    <div class="field"><label>③ 이 '만약에' 설정 때문에 벌어지는 핵심 사건</label>
+      <textarea class="sm" data-key="1-change" placeholder="예: 스마트폰으로 교과서를 비추자 피카소 조형물이 튀어나오고, 교실이 미로처럼 변하며 친구들이 작아진다" oninput="syncAll()"></textarea></div>
+    <div class="field"><label>④ 영상으로 꼭 보여주고 싶은 하이라이트 장면</label>
+      <textarea class="sm" data-key="1-scene" placeholder="예: 거대해진 피카소 얼굴을 피해 달리다가 뒤돌아 스마트폰 카메라 셔터를 눌러 원래대로 되돌리는 순간" oninput="syncAll()"></textarea></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎭 숏폼 핵심 분위기 & 장르 선택</div>
+    <div class="field"><label>우리 영상의 전체 분위기 키워드 선택 (중복 선택 가능)</label>
+      <div class="tag-group">
+        <span class="tag" data-group="1-emotion" onclick="toggleTag(this,'1-emotion')">긴장·스릴</span>
+        <span class="tag" data-group="1-emotion" onclick="toggleTag(this,'1-emotion')">유쾌·코믹</span>
+        <span class="tag" data-group="1-emotion" onclick="toggleTag(this,'1-emotion')">신비·판타지</span>
+        <span class="tag" data-group="1-emotion" onclick="toggleTag(this,'1-emotion')">경이로움·SF</span>
+        <span class="tag" data-group="1-emotion" onclick="toggleTag(this,'1-emotion')">따뜻·감동</span>
+        <span class="tag" data-group="1-emotion" onclick="toggleTag(this,'1-emotion')">기묘·미스터리</span>
+      </div>
+    </div>
+    <div class="hint">💡 <strong>1차시 마무리 Tip:</strong> 수업 종료 3분 전 상단의 <strong>[☁️ 선생님께 전송]</strong>과 <strong>[💾 내 데이터 누적 저장]</strong> 버튼을 모두 눌러주세요!</div>
+  </div>
+  <div class="step-footer-nav">
+    <span></span>
+    <button class="btn btn-export" onclick="switchTab(2)">다음 차시 (2차시 · 기획·시나리오) →</button>
+  </div>
+</section>
+
+<!-- ==================== 2차시 ==================== -->
+<section class="step-section" id="step-2">
+  <div class="step-header">
+    <span class="step-num">2차시 (45분)</span>
+    <div>
+      <div class="step-title">숏폼 기획 & 시나리오 : 주인공 설정과 기·승·전·결</div>
+      <div class="step-desc">세로형 숏폼(9:16) 주인공의 외형을 고정하고, Gemini를 활용해 오프닝 제목과 기·승·전·결 4컷 대본을 완성합니다.</div>
+    </div>
+  </div>
+  <div style="text-align:right;margin-bottom:8px"><button class="btn btn-pdf" style="font-size:11px;padding:5px 12px" onclick="exportCurrentPDF(2)">📄 2차시 PDF 저장</button></div>
+
+  <div class="card">
+    <div class="card-title">🧑‍🎨 주인공(페르소나) 외형 고정 설계 <span class="badge-ratio">일관성 핵심</span></div>
+    <div class="af-box">
+      <div class="af-label">↑ 1차시에서 자동 연동된 나의 세계관</div>
+      <div class="af-row"><span class="af-l">최종 IF 설정</span><span class="af-v" id="af2-if">—</span></div>
+      <div class="af-row"><span class="af-l">핵심 사건</span><span class="af-v" id="af2-change">—</span></div>
+      <div class="af-row"><span class="af-l">하이라이트</span><span class="af-v" id="af2-scene">—</span></div>
+    </div>
+    <div class="hint" style="margin-top:0;margin-bottom:12px">
+      💡 <strong>캐릭터 일관성 공식:</strong> <strong>[머리 길이+색] + [단색 상·하의] + [시그니처 소품 1개]</strong>를 꼭 넣으세요! 복잡한 체크무늬나 긴 망토는 Viggle AI 변환 시 일그러지기 쉽습니다. (아래 추천 태그를 누르면 입력칸에 자동 추가됩니다)
+    </div>
+    <div class="g2">
+      <div class="field">
+        <label>① 주인공 이름 · 나이 · 정체</label>
+        <div class="tag-group" style="margin-bottom:6px">
+          <span class="tag" onclick="appendChip('2-persona','한국 중학생 소년',this)">한국 중학생 소년</span>
+          <span class="tag" onclick="appendChip('2-persona','한국 중학생 소녀',this)">한국 중학생 소녀</span>
+          <span class="tag" onclick="appendChip('2-persona','호기심 많은 과학부원',this)">과학부원</span>
+          <span class="tag" onclick="appendChip('2-persona','귀여운 반려동물',this)">반려동물</span>
+          <span class="tag" onclick="appendChip('2-persona','역사 속 인물',this)">역사 인물</span>
+        </div>
+        <input type="text" data-key="2-persona" placeholder="예: 16세 한국 중학생 소년 '민준'" oninput="syncAll()">
+      </div>
+      <div class="field">
+        <label>② 헤어스타일 · 얼굴 특징 (형태+색상)</label>
+        <div class="tag-group" style="margin-bottom:6px">
+          <span class="tag" onclick="appendChip('2-persona-look','짧은 검은 직모',this)">짧은 검은 직모</span>
+          <span class="tag" onclick="appendChip('2-persona-look','갈색 단발머리',this)">갈색 단발머리</span>
+          <span class="tag" onclick="appendChip('2-persona-look','높게 묶은 포니테일',this)">포니테일</span>
+          <span class="tag" onclick="appendChip('2-persona-look','동그란 뿔테 안경',this)">동그란 안경</span>
+          <span class="tag" onclick="appendChip('2-persona-look','큰 눈과 짙은 눈썹',this)">큰 눈·짙은 눈썹</span>
+        </div>
+        <input type="text" data-key="2-persona-look" placeholder="예: 짧은 검은 직모, 동그란 뿔테 안경, 큰 눈" oninput="syncAll()">
+      </div>
+      <div class="field">
+        <label>③ 고정 의상 · 시그니처 소품 (단색 위주 1~2개)</label>
+        <div class="tag-group" style="margin-bottom:6px">
+          <span class="tag" onclick="appendChip('2-persona-char','네이비 교복 자켓',this)">네이비 교복</span>
+          <span class="tag" onclick="appendChip('2-persona-char','검정 후드집업',this)">검정 후드집업</span>
+          <span class="tag" onclick="appendChip('2-persona-char','노란색 백팩',this)">노란 백팩</span>
+          <span class="tag" onclick="appendChip('2-persona-char','빨간 헤드폰',this)">빨간 헤드폰</span>
+          <span class="tag" onclick="appendChip('2-persona-char','손에 든 스마트폰',this)">스마트폰</span>
+        </div>
+        <input type="text" data-key="2-persona-char" placeholder="예: 교복 위에 검정 후드집업 착용, 손에 든 스마트폰" oninput="syncAll()">
+      </div>
+      <div class="field">
+        <label>④ 화풍 · 색감 · 조명 스타일</label>
+        <div class="tag-group" style="margin-bottom:6px">
+          <span class="tag" onclick="appendChip('2-persona-color','3D 픽사 애니메이션 스타일',this)">3D 픽사풍</span>
+          <span class="tag" onclick="appendChip('2-persona-color','감성적인 2D 애니 일러스트',this)">감성 2D 애니</span>
+          <span class="tag" onclick="appendChip('2-persona-color','실사 영화 시네마틱 스타일',this)">실사 영화풍</span>
+          <span class="tag" onclick="appendChip('2-persona-color','웹툰 만화 스타일',this)">웹툰 스타일</span>
+          <span class="tag" onclick="appendChip('2-persona-color','따뜻한 오후 햇살 조명',this)">따뜻한 햇살 조명</span>
+        </div>
+        <input type="text" data-key="2-persona-color" placeholder="예: 3D 픽사 애니메이션 스타일, 따뜻한 오후 햇살 조명" oninput="syncAll()">
+      </div>
+    </div>
+    <div class="g2" style="margin-top:10px">
+      <div class="field">
+        <label>⑤ 주요 배경 장소</label>
+        <div class="tag-group" style="margin-bottom:6px">
+          <span class="tag" onclick="appendChip('2-place','햇살이 비치는 교실',this)">교실</span>
+          <span class="tag" onclick="appendChip('2-place','학교 복도',this)">학교 복도</span>
+          <span class="tag" onclick="appendChip('2-place','미술실',this)">미술실</span>
+          <span class="tag" onclick="appendChip('2-place','과학실',this)">과학실</span>
+          <span class="tag" onclick="appendChip('2-place','학교 운동장',this)">운동장</span>
+        </div>
+        <input type="text" data-key="2-place" placeholder="예: 햇살이 비치는 미술실과 학교 복도" oninput="syncAll()">
+      </div>
+      <div class="field">
+        <label>⑥ 서브 캐릭터(조연/대상) 특징 (크기·색감 대비)</label>
+        <div class="tag-group" style="margin-bottom:6px">
+          <span class="tag" onclick="appendChip('2-subchar','집채만 한 거대 스케일',this)">거대 스케일</span>
+          <span class="tag" onclick="appendChip('2-subchar','손바닥만 한 미니어처 크기',this)">미니어처 크기</span>
+          <span class="tag" onclick="appendChip('2-subchar','원색의 기하학적 입체 형태',this)">원색·기하학적</span>
+          <span class="tag" onclick="appendChip('2-subchar','푸른빛으로 빛나는 홀로그램',this)">빛나는 홀로그램</span>
+        </div>
+        <input type="text" data-key="2-subchar" placeholder="예: 원색의 기하학적 입체파 얼굴을 가진 거대 피카소 조형물" oninput="syncAll()">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🤖 기·승·전·결 숏폼 시나리오 생성 — Gemini 요청 프롬프트</div>
+    <div class="field">
+      <div class="prompt-label">▶ 아래 프롬프트를 복사해 Gemini에 붙여넣고 4컷 시나리오 & 1인칭 대사 초안을 받은 뒤, 아래 칸에 다듬어 정리하세요</div>
+      <div class="prompt-box">
+        <textarea id="2-story-prompt-box" style="min-height:220px" readonly></textarea>
+        <button class="copy-mini" onclick="copyById('2-story-prompt-box', this)">복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎬 기·승·전·결 4컷 스토리보드 & 대사 확정 (Gemini 결과 참고 후 다듬기)</div>
+    <div class="field"><label>오프닝 표지(썸네일) 임팩트 제목 (10자 이내 추천)</label>
+      <input type="text" data-key="2-short-title" placeholder="예: 피카소 100배 스케일 대참사" oninput="syncAll()"></div>
+    <div class="g2" style="margin-top:10px">
+      <div class="cut-box">
+        <div class="cut-num">1컷 [기] — 사건 발단 (0~5초)</div>
+        <div class="field"><label>장면 묘사</label><textarea class="sm" data-key="2-b1" placeholder="예: 미술실에서 스마트폰으로 피카소 그림을 비추자 입체 조형물이 튀어나옴" oninput="syncAll()"></textarea></div>
+        <div class="field"><label>주인공 1인칭 대사 (자막용 1줄)</label><input type="text" data-key="2-d1" placeholder="예: 어? 교과서 그림이... 튀어나온다고?!" oninput="syncAll()"></div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">2컷 [승] — 위기 심화 (5~10초)</div>
+        <div class="field"><label>장면 묘사</label><textarea class="sm" data-key="2-b2" placeholder="예: 거대해진 피카소 얼굴이 뒤쫓아오고 교실이 미로처럼 변함" oninput="syncAll()"></textarea></div>
+        <div class="field"><label>주인공 1인칭 대사 (자막용 1줄)</label><input type="text" data-key="2-d2" placeholder="예: 잠깐, 교실이 미로가 됐고 애들은 다 작아졌어!" oninput="syncAll()"></div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">3컷 [전] — 절정·해결 (10~15초)</div>
+        <div class="field"><label>장면 묘사</label><textarea class="sm" data-key="2-b3" placeholder="예: 달리던 주인공이 뒤돌아 결연한 표정으로 스마트폰 카메라 셔터를 누름" oninput="syncAll()"></textarea></div>
+        <div class="field"><label>주인공 1인칭 대사 (자막용 1줄)</label><input type="text" data-key="2-d3" placeholder="예: 시점이 뒤틀렸어! 지금이야, 카메라 셔터!" oninput="syncAll()"></div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">4컷 [결] — 여운·반전 (15~20초)</div>
+        <div class="field"><label>장면 묘사</label><textarea class="sm" data-key="2-b4" placeholder="예: 원래 교실로 돌아왔지만 책상 위에 작은 미니어처 피카소가 살아 움직임" oninput="syncAll()"></textarea></div>
+        <div class="field"><label>주인공 1인칭 대사 (자막용 1줄)</label><input type="text" data-key="2-d4" placeholder="예: 휴... 돌아왔다. 어, 너 뭐야?!" oninput="syncAll()"></div>
+      </div>
+    </div>
+  </div>
+  <div class="step-footer-nav">
+    <button class="btn btn-ghost" onclick="switchTab(1)">← 이전 차시 (1차시)</button>
+    <button class="btn btn-export" onclick="switchTab(3)">다음 차시 (3차시 · 캐릭터시트·표지) →</button>
+  </div>
+</section>
+
+<!-- ==================== 3차시 ==================== -->
+<section class="step-section" id="step-3">
+  <div class="step-header">
+    <span class="step-num">3차시 (45분)</span>
+    <div>
+      <div class="step-title">캐릭터 시트 & 오프닝 표지 제작 (Canva AI)</div>
+      <div class="step-desc">주인공의 외형을 고정하는 캐릭터 시트 1장과 숏폼 첫 화면용 오프닝 표지 1장을 생성합니다.</div>
+    </div>
+  </div>
+  <div style="text-align:right;margin-bottom:8px"><button class="btn btn-pdf" style="font-size:11px;padding:5px 12px" onclick="exportCurrentPDF(3)">📄 3차시 PDF 저장</button></div>
+
+  <div class="card">
+    <div class="card-title">👤 ① 주인공 캐릭터 시트 제작 (기준 이미지) <span class="badge-ratio">Canva AI 이미지 생성</span></div>
+    <div class="af-box">
+      <div class="af-label">↑ 2차시 주인공 설정 자동 연동</div>
+      <div class="af-row"><span class="af-l">주인공 정보</span><span class="af-v" id="af3-persona">—</span></div>
+      <div class="af-row"><span class="af-l">외형·복장</span><span class="af-v" id="af3-look">—</span></div>
+      <div class="af-row"><span class="af-l">화풍·스타일</span><span class="af-v" id="af3-style">—</span></div>
+    </div>
+    <div class="field">
+      <div class="prompt-label">▶ STEP A. Gemini에게 캐릭터 시트 프롬프트 요청하기 (복사 후 Gemini에 붙여넣기)</div>
+      <div class="prompt-box">
+        <textarea id="3-charsheet-gemini" style="min-height:115px" readonly></textarea>
+        <button class="copy-mini" onclick="copyById('3-charsheet-gemini', this)">복사</button>
+      </div>
+    </div>
+    <div class="g2" style="margin-top:10px">
+      <div class="field">
+        <label>STEP B. 확정된 캐릭터 시트 프롬프트 기록 (다음 차시 참조용)</label>
+        <textarea class="lg" data-key="3-charsheet-prompt" placeholder="Gemini가 만들어준 Canva AI용 캐릭터 시트 프롬프트를 여기에 붙여넣고 보관하세요." oninput="syncAll()"></textarea>
+      </div>
+      <div class="field">
+        <label>STEP C. 생성한 캐릭터 시트 이미지 업로드 (클릭 또는 Ctrl+V)</label>
+        <div class="img-ua" id="area-charsheet" onclick="document.getElementById('file-charsheet').click()">
+          <input type="file" id="file-charsheet" accept="image/*" style="display:none" onchange="handleImg(this,'img-charsheet','area-charsheet','3-img-charsheet')">
+          <button class="img-clr" onclick="clearImg(event,'img-charsheet','area-charsheet','3-img-charsheet')">✕</button>
+          <img id="img-charsheet" src="" alt="" style="display:none">
+          <div class="img-ua-ico">🧑‍🎨</div>
+          <div class="img-ua-lbl">캐릭터 시트(정면·측면·표정)<br>클릭 또는 캡처 후 Ctrl+V</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎬 ② 오프닝 표지(썸네일) 이미지 제작 <span class="badge-ratio">세로형 9:16 비율</span></div>
+    <div class="field">
+      <div class="prompt-label">▶ Gemini에게 9:16 오프닝 표지 프롬프트 요청하기</div>
+      <div class="prompt-box">
+        <textarea id="3-cover-gemini" style="min-height:105px" readonly></textarea>
+        <button class="copy-mini" onclick="copyById('3-cover-gemini', this)">복사</button>
+      </div>
+    </div>
+    <div class="g2" style="margin-top:10px">
+      <div class="field">
+        <label>확정된 오프닝 표지 프롬프트 & 제목 디자인 메모</label>
+        <textarea class="lg" data-key="3-cover-prompt" placeholder="Canva AI에 입력한 9:16 표지 프롬프트와 Canva에서 얹을 제목 글씨 스타일을 메모하세요."></textarea>
+      </div>
+      <div class="field">
+        <label>완성한 오프닝 표지 이미지 업로드 (클릭 또는 Ctrl+V)</label>
+        <div class="img-ua" id="area-cover" onclick="document.getElementById('file-cover').click()">
+          <input type="file" id="file-cover" accept="image/*" style="display:none" onchange="handleImg(this,'img-cover','area-cover','3-img-cover')">
+          <button class="img-clr" onclick="clearImg(event,'img-cover','area-cover','3-img-cover')">✕</button>
+          <img id="img-cover" src="" alt="" style="display:none">
+          <div class="img-ua-ico">🖼️</div>
+          <div class="img-ua-lbl">9:16 오프닝 표지(썸네일)<br>클릭 또는 캡처 후 Ctrl+V</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="step-footer-nav">
+    <button class="btn btn-ghost" onclick="switchTab(2)">← 이전 차시 (2차시)</button>
+    <button class="btn btn-export" onclick="switchTab(4)">다음 차시 (4차시 · 기승전결 이미지) →</button>
+  </div>
+</section>
+
+<!-- ==================== 4차시 ==================== -->
+<section class="step-section" id="step-4">
+  <div class="step-header">
+    <span class="step-num">4차시 (45분)</span>
+    <div>
+      <div class="step-title">기·승·전·결 장면 이미지 생성 (Canva AI)</div>
+      <div class="step-desc">캐릭터 시트의 외형을 유지하면서 Viggle AI 영상 변환의 재료가 될 9:16 장면 이미지 4장을 만듭니다.</div>
+    </div>
+  </div>
+  <div style="text-align:right;margin-bottom:8px"><button class="btn btn-pdf" style="font-size:11px;padding:5px 12px" onclick="exportCurrentPDF(4)">📄 4차시 PDF 저장</button></div>
+
+  <div class="card">
+    <div class="card-title">🎨 기·승·전·결 4컷 이미지 프롬프트 생성기 <span class="badge-ratio">세로형 9:16 필수</span></div>
+    <div class="af-box">
+      <div class="af-label">↑ 2·3차시 연동 정보 (주인공 외형 & 4컷 줄거리)</div>
+      <div class="af-row"><span class="af-l">고정 외형</span><span class="af-v" id="af4-persona">—</span></div>
+      <div class="af-row"><span class="af-l">기·승·전·결</span><span class="af-v" id="af4-beats">—</span></div>
+    </div>
+    <div class="field">
+      <div class="prompt-label">▶ 복사해서 Gemini에 붙여넣으면 기·승·전·결 4컷용 Canva AI 프롬프트 4개를 한 번에 작성해 줍니다</div>
+      <div class="prompt-box">
+        <textarea id="4-scene-gemini" style="min-height:145px" readonly></textarea>
+        <button class="copy-mini" onclick="copyById('4-scene-gemini', this)">복사</button>
+      </div>
+    </div>
+    <div class="hint">💡 <strong>Canva AI 생성 팁:</strong> 비율은 반드시 <strong>세로(9:16)</strong>로 설정하고, 3차시에 만든 캐릭터 시트의 헤어·옷 색상이 바뀌지 않았는지 확인하세요!</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📸 기·승·전·결 장면 이미지 4장 업로드 & 프롬프트 기록</div>
+    <div class="g2">
+      <div class="cut-box">
+        <div class="cut-num">1컷 [기] — 사건 발단 이미지</div>
+        <div class="field">
+          <div class="img-ua" id="area-cut1" onclick="document.getElementById('file-cut1').click()">
+            <input type="file" id="file-cut1" accept="image/*" style="display:none" onchange="handleImg(this,'img-cut1','area-cut1','4-img-cut1')">
+            <button class="img-clr" onclick="clearImg(event,'img-cut1','area-cut1','4-img-cut1')">✕</button>
+            <img id="img-cut1" src="" alt="" style="display:none">
+            <div class="img-ua-ico">🎬</div>
+            <div class="img-ua-lbl">1컷(기) 9:16 이미지<br>클릭 또는 Ctrl+V</div>
+          </div>
+        </div>
+        <div class="field"><label>사용한 Canva 프롬프트</label><textarea class="sm" data-key="4-p1" placeholder="1컷 이미지 생성 프롬프트 붙여넣기"></textarea></div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">2컷 [승] — 위기 심화 이미지</div>
+        <div class="field">
+          <div class="img-ua" id="area-cut2" onclick="document.getElementById('file-cut2').click()">
+            <input type="file" id="file-cut2" accept="image/*" style="display:none" onchange="handleImg(this,'img-cut2','area-cut2','4-img-cut2')">
+            <button class="img-clr" onclick="clearImg(event,'img-cut2','area-cut2','4-img-cut2')">✕</button>
+            <img id="img-cut2" src="" alt="" style="display:none">
+            <div class="img-ua-ico">🎬</div>
+            <div class="img-ua-lbl">2컷(승) 9:16 이미지<br>클릭 또는 Ctrl+V</div>
+          </div>
+        </div>
+        <div class="field"><label>사용한 Canva 프롬프트</label><textarea class="sm" data-key="4-p2" placeholder="2컷 이미지 생성 프롬프트 붙여넣기"></textarea></div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">3컷 [전] — 절정·해결 이미지</div>
+        <div class="field">
+          <div class="img-ua" id="area-cut3" onclick="document.getElementById('file-cut3').click()">
+            <input type="file" id="file-cut3" accept="image/*" style="display:none" onchange="handleImg(this,'img-cut3','area-cut3','4-img-cut3')">
+            <button class="img-clr" onclick="clearImg(event,'img-cut3','area-cut3','4-img-cut3')">✕</button>
+            <img id="img-cut3" src="" alt="" style="display:none">
+            <div class="img-ua-ico">🎬</div>
+            <div class="img-ua-lbl">3컷(전) 9:16 이미지<br>클릭 또는 Ctrl+V</div>
+          </div>
+        </div>
+        <div class="field"><label>사용한 Canva 프롬프트</label><textarea class="sm" data-key="4-p3" placeholder="3컷 이미지 생성 프롬프트 붙여넣기"></textarea></div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">4컷 [결] — 여운·반전 이미지</div>
+        <div class="field">
+          <div class="img-ua" id="area-cut4" onclick="document.getElementById('file-cut4').click()">
+            <input type="file" id="file-cut4" accept="image/*" style="display:none" onchange="handleImg(this,'img-cut4','area-cut4','4-img-cut4')">
+            <button class="img-clr" onclick="clearImg(event,'img-cut4','area-cut4','4-img-cut4')">✕</button>
+            <img id="img-cut4" src="" alt="" style="display:none">
+            <div class="img-ua-ico">🎬</div>
+            <div class="img-ua-lbl">4컷(결) 9:16 이미지<br>클릭 또는 Ctrl+V</div>
+          </div>
+        </div>
+        <div class="field"><label>사용한 Canva 프롬프트</label><textarea class="sm" data-key="4-p4" placeholder="4컷 이미지 생성 프롬프트 붙여넣기"></textarea></div>
+      </div>
+    </div>
+  </div>
+  <div class="step-footer-nav">
+    <button class="btn btn-ghost" onclick="switchTab(3)">← 이전 차시 (3차시)</button>
+    <button class="btn btn-export" onclick="switchTab(5)">다음 차시 (5차시 · Viggle 영상) →</button>
+  </div>
+</section>
+
+<!-- ==================== 5차시 ==================== -->
+<section class="step-section" id="step-5">
+  <div class="step-header">
+    <span class="step-num">5차시 (45분)</span>
+    <div>
+      <div class="step-title">Viggle AI 영상 클립 제작 (움직임·표정 연출)</div>
+      <div class="step-desc">4차시에서 만든 정지 이미지 4장을 Viggle AI에 넣고, 기·승·전·결 4개의 움직이는 영상 클립으로 변환합니다.</div>
+    </div>
+  </div>
+  <div style="text-align:right;margin-bottom:8px"><button class="btn btn-pdf" style="font-size:11px;padding:5px 12px" onclick="exportCurrentPDF(5)">📄 5차시 PDF 저장</button></div>
+
+  <div class="card">
+    <div class="card-title">⚡ Viggle AI 모션 프롬프트 생성기 — Gemini 요청</div>
+    <div class="field">
+      <div class="prompt-label">▶ 복사 후 Gemini에 붙여넣으면 Viggle AI에 입력할 영어 동작·카메라 프롬프트 4개를 생성해 줍니다</div>
+      <div class="prompt-box">
+        <textarea id="5-viggle-gemini" style="min-height:150px" readonly></textarea>
+        <button class="copy-mini" onclick="copyById('5-viggle-gemini', this)">복사</button>
+      </div>
+    </div>
+    <div class="hint">💡 <strong>Viggle AI 제작 팁:</strong> 이미지가 망가지지 않도록 격렬한 회전보다는 <strong>인물의 표정 변화, 시선 이동, 카메라 줌인/트래킹</strong> 중심으로 지시하면 훨씬 자연스럽습니다.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎞️ 기·승·전·결 4개 클립 제작 기록</div>
+    <div class="g2">
+      <div class="cut-box">
+        <div class="cut-num">클립 1 [기] — 움직임 연출</div>
+        <div class="field"><label>Viggle AI 입력 프롬프트 (영어)</label><textarea class="sm" data-key="5-v1-prompt" placeholder="Gemini가 생성한 클립 1 영어 프롬프트"></textarea></div>
+        <div class="field"><label>적용한 동작/카메라 & 결과</label><input type="text" data-key="5-v1-res" placeholder="예: OK / 카메라 줌인 + 놀라는 표정"></div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">클립 2 [승] — 움직임 연출</div>
+        <div class="field"><label>Viggle AI 입력 프롬프트 (영어)</label><textarea class="sm" data-key="5-v2-prompt" placeholder="Gemini가 생성한 클립 2 영어 프롬프트"></textarea></div>
+        <div class="field"><label>적용한 동작/카메라 & 결과</label><input type="text" data-key="5-v2-res" placeholder="예: OK / 뒤돌아보며 달리는 동작"></div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">클립 3 [전] — 움직임 연출</div>
+        <div class="field"><label>Viggle AI 입력 프롬프트 (영어)</label><textarea class="sm" data-key="5-v3-prompt" placeholder="Gemini가 생성한 클립 3 영어 프롬프트"></textarea></div>
+        <div class="field"><label>적용한 동작/카메라 & 결과</label><input type="text" data-key="5-v3-res" placeholder="예: OK / 스마트폰 셔터 누르는 순간 빛 번쩍임"></div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">클립 4 [결] — 움직임 연출</div>
+        <div class="field"><label>Viggle AI 입력 프롬프트 (영어)</label><textarea class="sm" data-key="5-v4-prompt" placeholder="Gemini가 생성한 클립 4 영어 프롬프트"></textarea></div>
+        <div class="field"><label>적용한 동작/카메라 & 결과</label><input type="text" data-key="5-v4-res" placeholder="예: OK / 미니어처와 눈 마주치며 미소"></div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:10px"><label>클립 생성 중 시행착오 및 해결 방법 메모</label>
+      <textarea class="sm" data-key="5-reflect" placeholder="예: 2번 클립에서 손 모양이 어색해서 프롬프트 동작을 단순하게 고쳐 다시 생성함"></textarea></div>
+  </div>
+  <div class="step-footer-nav">
+    <button class="btn btn-ghost" onclick="switchTab(4)">← 이전 차시 (4차시)</button>
+    <button class="btn btn-export" onclick="switchTab(6)">다음 차시 (6차시 · Canva 숏폼완성) →</button>
+  </div>
+</section>
+
+<!-- ==================== 6차시 ==================== -->
+<section class="step-section" id="step-6">
+  <div class="step-header">
+    <span class="step-num">6차시 (45분)</span>
+    <div>
+      <div class="step-title">Canva 숏폼 편집 & 엔딩 크레딧 완성</div>
+      <div class="step-desc">Canva 모바일 동영상(9:16) 편집기에서 표지·4클립·엔딩 크레딧을 연결하고 자막과 사운드를 입혀 MP4로 완성합니다.</div>
+    </div>
+  </div>
+  <div style="text-align:right;margin-bottom:8px"><button class="btn btn-pdf" style="font-size:11px;padding:5px 12px" onclick="exportCurrentPDF(6)">📄 6차시 PDF 저장</button></div>
+
+  <div class="card">
+    <div class="card-title">⏱️ Canva 9:16 숏폼 타임라인 조립 가이드 (총 25~30초)</div>
+    <div class="g3" style="margin-bottom:10px">
+      <div class="cut-box">
+        <div class="cut-num">① 오프닝 표지 (3~4초)</div>
+        <div style="font-size:12px;color:#4b5563;line-height:1.5">3차시 표지 이미지 배치 +<br>임팩트 제목 텍스트 삽입</div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">② 본편 기·승·전·결 (각 4~5초)</div>
+        <div style="font-size:12px;color:#4b5563;line-height:1.5">Viggle 클립 4개 순서대로 배치 +<br>하단 대사 자막(가독성 배경)</div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">③ 엔딩 크레딧 (2~3초)</div>
+        <div style="font-size:12px;color:#4b5563;line-height:1.5">검은/어두운 배경 슬라이드에<br>제작자·도구·AI 고지 표기</div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="field"><label>배경음악(BGM) & 효과음(SFX) 선택 기록</label>
+        <input type="text" data-key="6-audio" placeholder="예: 긴장감 있는 신스 BGM + 카메라 셔터음, 뿅 효과음"></div>
+      <div class="field"><label>자막 스타일 & 화면 전환(트랜지션) 설정</label>
+        <input type="text" data-key="6-style" placeholder="예: 흰색 굵은 글씨+검정 테두리, 클립 사이 디졸브/컷 전환"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📜 엔딩 크레딧 & AI 생성 고지 문구 (자동 생성 — 복사해서 Canva 마지막 장에 붙여넣기)</div>
+    <div class="prompt-box">
+      <div class="prompt-label">▶ Canva 마지막 엔딩 크레딧 슬라이드용 텍스트</div>
+      <textarea id="6-credit-box" data-key="6-credit-text" style="min-height:110px" readonly></textarea>
+      <button class="copy-mini" onclick="copyById('6-credit-box', this)">복사</button>
+    </div>
+    <div class="checklist" style="margin-top:10px">
+      <label class="check-item"><input type="checkbox" data-key="6-chk1">기·승·전·결 4개 클립마다 2차시에 기획한 1인칭 대사 자막을 넣었다</label>
+      <label class="check-item"><input type="checkbox" data-key="6-chk2">마지막 엔딩 크레딧에 'AI로 생성된 허구 영상' 고지 문구를 포함했다</label>
+      <label class="check-item"><input type="checkbox" data-key="6-chk3">Canva에서 [공유 → 다운로드 → MP4 동영상]으로 저장을 완료했다</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎬 완성된 숏폼(MP4) 미리보기</div>
+    <div class="hint" style="margin-bottom:10px">
+      완성한 <strong>MP4 영상 파일</strong>과 이 <strong>HTML 활동지 파일</strong>을 같은 폴더에 둔 뒤 파일명을 입력하면 바로 재생됩니다.
+    </div>
+    <div class="g2">
+      <div class="field">
+        <label>완성 MP4 파일명 (확장자 포함)</label>
+        <input type="text" data-key="6-video-filename" id="6-video-filename-input" placeholder="예: 피카소_100배_대참사.mp4" oninput="updateVideoPreview()">
+      </div>
+      <div class="field">
+        <label>최종 러닝타임 & 편집 소감</label>
+        <input type="text" data-key="6-video-info" placeholder="예: 27초 / 대사 자막과 셔터 효과음을 넣으니 진짜 숏폼 같았다">
+      </div>
+    </div>
+    <div id="6-video-wrap" style="margin-top:10px;display:none">
+      <video id="6-video-player" controls style="width:100%;border-radius:10px;background:#000;max-height:380px;border:1.5px solid var(--border)">
+        <source id="6-video-src" src="" type="video/mp4">
+        이 브라우저는 video 태그를 지원하지 않습니다.
+      </video>
+    </div>
+  </div>
+  <div class="step-footer-nav">
+    <button class="btn btn-ghost" onclick="switchTab(5)">← 이전 차시 (5차시)</button>
+    <button class="btn btn-export" onclick="switchTab(7)">다음 차시 (7차시 · 시사회·PPT) →</button>
+  </div>
+</section>
+
+<!-- ==================== 7차시 ==================== -->
+<section class="step-section" id="step-7">
+  <div class="step-header">
+    <span class="step-num">7차시 (45분)</span>
+    <div>
+      <div class="step-title">시사회 · PPT 발표자료 제작 & 자기 성찰</div>
+      <div class="step-desc">1~6차시 누적 데이터를 바탕으로 발표용 PPT(구글 슬라이드/캔바)를 만들고 친구들의 작품을 감상합니다.</div>
+    </div>
+  </div>
+  <div style="text-align:right;margin-bottom:8px"><button class="btn btn-pdf" style="font-size:11px;padding:5px 12px" onclick="exportCurrentPDF(7)">📄 7차시 PDF 저장</button></div>
+
+  <div class="card">
+    <div class="card-title">📊 1단계 : 누적 데이터로 발표용 PPT 만들기</div>
+    <div class="hint" style="margin-top:0;margin-bottom:10px">
+      <strong>PPT 제작 순서:</strong> ① 아래 <strong>[PPT 제작용 요약본 복사]</strong> 클릭 → ② Gemini에 붙여넣고 <em>"이 내용으로 6장짜리 발표 슬라이드 문구를 정리해 줘"</em> 입력 → ③ <strong>구글 슬라이드</strong> 또는 <strong>Canva 프레젠테이션</strong>에 문구와 활동지 이미지(캐릭터 시트·표지·4컷)를 넣어 완성!
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn btn-export" onclick="openExport()">📋 PPT 제작용 요약본 열기 & 복사</button>
+      <button class="btn btn-sync" onclick="syncToSheet(false)">☁️ 최종 결과 선생님께 전송</button>
+    </div>
+    <div class="g2">
+      <div class="field"><label>발표 슬라이드 핵심 강조 포인트 (내가 가장 공들인 부분)</label>
+        <textarea class="sm" data-key="7-ppt-point" placeholder="예: 캐릭터 시트를 먼저 만들어서 4컷 내내 주인공 옷과 안경이 일관되게 유지된 점"></textarea></div>
+      <div class="field"><label>제작 과정 중 AI의 한계와 내가 직접 수정·보완한 점</label>
+        <textarea class="sm" data-key="7-ppt-fix" placeholder="예: AI가 만든 장면의 어색한 움직임을 프롬프트 수정과 컷 길이 조절로 해결함"></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💬 2단계 : 시사회 — 친구 작품 감상 카드</div>
+    <div class="g2">
+      <div class="cut-box">
+        <div class="cut-num">친구 작품 ① 감상</div>
+        <div class="field"><label>발표자 이름 & 작품 제목</label><input type="text" data-key="7-p1-name" placeholder="예: 김민수 — 만약 중력이 반대가 된다면?"></div>
+        <div class="field"><label>기·승·전·결 구성과 캐릭터 일관성 평가</label><input type="text" data-key="7-p1-eval" placeholder="예: 1컷부터 4컷까지 주인공 외형이 자연스럽고 반전이 재미있음"></div>
+        <div class="field"><label>가장 인상 깊었던 장면 & 응원 한마디</label><input type="text" data-key="7-p1-msg" placeholder="예: 3컷 카메라 전환 연출이 인상적이었어요!"></div>
+      </div>
+      <div class="cut-box">
+        <div class="cut-num">친구 작품 ② 감상</div>
+        <div class="field"><label>발표자 이름 & 작품 제목</label><input type="text" data-key="7-p2-name" placeholder="예: 이서연 — 세종대왕님의 스마트폰"></div>
+        <div class="field"><label>기·승·전·결 구성과 캐릭터 일관성 평가</label><input type="text" data-key="7-p2-eval" placeholder=""></div>
+        <div class="field"><label>가장 인상 깊었던 장면 & 응원 한마디</label><input type="text" data-key="7-p2-msg" placeholder=""></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🪞 3단계 : AI 영상 제작자 자기 성찰</div>
+    <div class="g3">
+      <div class="field"><label>AI 도구들이 해준 일</label><textarea class="sm" data-key="7-ai-did" placeholder="예: 시나리오 구조화(Gemini), 캐릭터·장면 이미지(Canva AI), 움직임 변환(Viggle AI)"></textarea></div>
+      <div class="field"><label>창작자인 내가 직접 결정한 일</label><textarea class="sm" data-key="7-i-did" placeholder="예: IF 아이디어 선정, 캐릭터 외형 고정, 프롬프트 수정, 대사 자막·음악 연출"></textarea></div>
+      <div class="field"><label>나만의 AI 활용 꿀팁</label><textarea class="sm" data-key="7-tip" placeholder="예: 캐릭터 시트를 먼저 만들고 외형 키워드를 복붙하면 인물이 안 바뀐다"></textarea></div>
+    </div>
+    <div class="field" style="margin-top:8px"><label>나의 AI 창작자 선언 (1문장)</label>
+      <input type="text" data-key="7-declaration" placeholder="예: 나는 AI 도구를 책임감 있게 활용하여 나만의 상상을 이야기로 완성하는 창작자가 되겠다."></div>
+  </div>
+  <div class="step-footer-nav">
+    <button class="btn btn-ghost" onclick="switchTab(6)">← 이전 차시 (6차시)</button>
+    <button class="btn btn-save" onclick="saveAsFile()">💾 전체 활동 누적 저장 완료</button>
+  </div>
+</section>
+
+</main>
+
+<!-- PPT 제작용 내보내기 모달 -->
+<div class="export-modal" id="export-modal">
+  <div class="export-box">
+    <h2>📋 PPT 제작용 누적 데이터 요약본</h2>
+    <p>아래 내용을 복사한 뒤 <strong>Gemini</strong>에 붙여넣고 <strong>"이 내용으로 6장짜리 발표 슬라이드(PPT) 구성안과 대본을 만들어줘"</strong>라고 입력하세요.<br>생성된 문구를 <strong>구글 슬라이드</strong>나 <strong>Canva 프레젠테이션</strong>에 옮기고, 활동지에 올린 이미지(캐릭터 시트·표지·4컷)를 배치하면 발표자료가 완성됩니다.</p>
+    <div id="export-output"></div>
+    <div class="export-btns">
+      <button class="btn btn-ghost" onclick="closeExport()">닫기</button>
+      <button class="btn btn-export" onclick="copyExport()">📋 전체 내용 복사하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ★ 선생님 설정 영역: 구글 Apps Script 웹 앱 배포 후 발급받은 URL
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxpfq72qazhp6du6MzcD2GirukyfkoSy2Q6CTOzYZxwwZcBdb0agm2vd0iTcwWcJH92/exec";
+
+const steps=[
+// ... existing code ... -->
